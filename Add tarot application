@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心靈之鏡 · 三牌引路占卜</title>
+    <style>
+        :root {
+            --primary-color: #4a3b5c;
+            --secondary-color: #8d709e;
+            --background-color: #f7f5fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Noto Sans TC', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: none;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+
+        .btn-draw {
+            display: block;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        .btn-draw:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-draw:active {
+            transform: scale(0.98);
+        }
+
+        /* 牌陣顯示區域 */
+        .cards-display {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: #faf8fc;
+            border: 2px solid #e8e2ee;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-type {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--secondary-color);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .card-name {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .card-link {
+            display: inline-block;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #0066cc;
+            text-decoration: none;
+        }
+
+        .card-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 占卜師解析報告 */
+        .report-section {
+            display: none;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px dashed #e8e2ee;
+        }
+
+        .report-title {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--secondary-color);
+            padding-left: 10px;
+        }
+
+        .report-text {
+            line-height: 1.8;
+            color: #444;
+            white-space: pre-line;
+            margin-bottom: 20px;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+            font-style: italic;
+            color: var(--secondary-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>心靈之鏡 · 三牌引路占卜</h1>
+    <p class="subtitle">融合「奧修禪卡（心態）」、「托特塔羅（策略）」與「偉特塔羅（未來建議）」</p>
+
+    <div class="input-group">
+        <label for="question">請寫下你目前面臨的困境或想問的問題：</label>
+        <textarea id="question" placeholder="例如：最近在工作上感到很迷茫，不知道該不該換工作？"></textarea>
+    </div>
+
+    <button class="btn-draw" id="drawBtn" onclick="startDivination()">傾聽心聲，親自抽牌</button>
+    
+    <div class="loader" id="loader">占卜師正在為您洗牌、靜心抽卡中...</div>
+
+    <!-- 抽出的牌卡 -->
+    <div class="cards-display" id="cardsDisplay">
+        <div class="card">
+            <div class="card-type">奧修禪卡 (目前心態)</div>
+            <div class="card-name" id="oshoCard">載入中...</div>
+            <div id="oshoDesc"></div>
+            <a href="https://www.love-healing.com/Osho.aspx" target="_blank" class="card-link">查看奧修禪卡官網 ➔</a>
+        </div>
+        <div class="card">
+            <div class="card-type">托特塔羅 (策略作法)</div>
+            <div class="card-name" id="thothCard">載入中...</div>
+            <div id="thothDesc"></div>
+            <a href="https://www.love-healing.com/Thoth.aspx" target="_blank" class="card-link">查看托特塔羅官網 ➔</a>
+        </div>
+        <div class="card">
+            <div class="card-type">偉特塔羅 (未來建議)</div>
+            <div class="card-name" id="waiteCard">載入中...</div>
+            <div id="waiteDesc"></div>
+            <a href="https://www.love-healing.com/Tarot.aspx" target="_blank" class="card-link">查看偉特塔羅官網 ➔</a>
+        </div>
+    </div>
+
+    <!-- 占卜師解析 -->
+    <div class="report-section" id="reportSection">
+        <div class="report-title">✦ 占卜師的溫暖指引 ✦</div>
+        <div class="report-text" id="reportContent"></div>
+    </div>
+</div>
+
+<script>
+// 1. 定義豐富的牌組資料庫（以便隨機抽取並產出對應解釋）
+const oshoPool = [
+    { name: "空 (Nothingness)", desc: "無意識的寂靜", guide: "你可能感到迷茫或空虛，但這其實是生命在為你留白。不要急著填滿它，試著待在這個安靜的空間裡，感受它帶給你的純粹與重新出發的契機。" },
+    { name: "內在之聲 (Inner Voice)", desc: "潛意識的直覺", guide: "外在的喧囂讓你暫時失去了方向。你的內心其實早就有了答案，請靜下來，閉上眼睛，聽聽你靈魂最深處傳來的微弱卻堅定的聲音。" },
+    { name: "參與 (Participation)", desc: "融入生命的流動", guide: "你可能下意識地將自己孤立、退縮在旁觀者的位子。現在是該把雙手弄髒、全身心投入生活與局勢的時候了，唯有參與才能帶來改變。" }
+];
+
+const thothPool = [
+    { name: "戰車 (The Chariot - VII)", desc: "意志力的聚焦", strategy: "你需要建立清晰的界線，集中你所有的資源與精神，朝著單一目標衝刺。控制內心的衝突，駕馭矛盾的力量，以堅定的紀律付諸行動。" },
+    { name: "調整/正義 (Adjustment - VIII)", desc: "客觀的權衡與評估", strategy: "此時不宜意氣用事。你需要像天平一樣冷靜，盤點手邊的客觀數據與事實，做出理性且符合公平原則的調整，不偏不倚地處理現狀。" },
+    { name: "煉金術/節制 (Art - XIV)", desc: "元素的融合與創意轉化", strategy: "嘗試將兩種看似衝突的觀點或資源融合在一起。這需要耐心與多次的調和，在矛盾中尋求更高層次的創意解決方案。" }
+];
+
+const waitePool = [
+    { name: "星幣八 (Eight of Pentacles)", desc: "專注精進與職人精神", advice: "未來最紮實的做法是專注於細節，默默耕耘你的基本功。每一次重複的練習與積累，都會在未來為你奠定不可動搖的專業基礎。" },
+    { name: "聖杯六 (Six of Cups)", desc: "善意與情感的連結", advice: "建議你多與信任的老朋友、家人交流，或回顧初衷。從過去單純美好的回憶中汲取力量，並用溫暖、無私的善意去對待身邊的人。" },
+    { name: "寶劍騎士 (Knight of Swords)", desc: "迅速決斷與破浪前行", advice: "不要再猶豫不決了。未來需要你拿出魄力，迅速做出決定並勇往直前。保持清晰的邏輯與敏捷的行動力，突破眼前的障礙。" }
+];
+
+function getRandomElement(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function startDivination() {
+    const questionText = document.getElementById('question').value.trim();
+    if (!questionText) {
+        alert("親愛的問事者，請先輸入您想傾訴的問題，讓我能更好地為您連結牌卡。");
+        return;
+    }
+
+    // 顯示載入動畫效果
+    document.getElementById('drawBtn').disabled = true;
+    document.getElementById('loader').style.display = 'block';
+    document.getElementById('cardsDisplay').style.display = 'none';
+    document.getElementById('reportSection').style.display = 'none';
+
+    setTimeout(() => {
+        // 隨機抽取三張牌
+        const osho = getRandomElement(oshoPool);
+        const thoth = getRandomElement(thothPool);
+        const waite = getRandomElement(waitePool);
+
+        // 渲染牌面資訊
+        document.getElementById('oshoCard').innerText = osho.name;
+        document.getElementById('oshoDesc').innerText = `「${osho.desc}」`;
+        
+        document.getElementById('thothCard').innerText = thoth.name;
+        document.getElementById('thothDesc').innerText = `「${thoth.desc}」`;
+        
+        document.getElementById('waiteCard').innerText = waite.name;
+        document.getElementById('waiteDesc').innerText = `「${waite.desc}」`;
+
+        // 撰寫專業溫暖且具備實質建議的解析報告
+        const report = `親愛的，我看見你面對的問題了。你寫道：「${questionText}」。
+
+我能感受到這個問題帶給你的困惑與不安。請先深深吸一口氣，放鬆你的肩膀，讓我們一起透過這三張牌，為你理清頭緒，找到前行的力量。
+
+【一、奧修禪卡：你目前的內在心態】
+你抽到了《${osho.name}》。
+這代表你目前無意識中正經歷著「${osho.desc}」的狀態。
+👉 ${osho.guide}
+
+【二、托特塔羅：此時此刻的具體作法】
+針對這個局面，托特塔羅給予的策略核心是《${thoth.name}》。
+這張牌指引你採取「${thoth.desc}」的行動策略。
+👉 ${thoth.strategy}
+
+【三、偉特塔羅：未來的指引與精進方式】
+展望未來，偉特塔羅為你帶來的關鍵建議是《${waite.name}》。
+這顯示出，接下來最適合你精進、前行的方式是「${waite.desc}」。
+👉 ${waite.advice}
+
+【占卜師綜合結語】
+親愛的，你的感受是被允許且非常真實的。有迷茫是正常的，但這也是生命邀請你進行轉變的契機。從奧修禪卡看來，先學會與當下的心境共處；接著，運用托特塔羅的實質策略進行調整與行動；最後，秉持偉特塔羅的建議精進自我。
+
+祝福你，你內在的智慧足以帶領你穿過這場迷霧。一步一步來，你做得到的。`;
+
+        // 更新畫面
+        document.getElementById('reportContent').innerText = report;
+        
+        // 關閉載入，顯示結果
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('cardsDisplay').style.display = 'grid';
+        document.getElementById('reportSection').style.display = 'block';
+        document.getElementById('drawBtn').disabled = false;
+    }, 1500); // 模擬 1.5 秒的靜心洗牌時間
+}
+</script>
+
+</body>
+</html>
